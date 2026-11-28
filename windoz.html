@@ -77,7 +77,7 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .sci .ky button.ac{background:#d33;color:#fff}
 .sci .ky button.eq{background:#e8a317;color:#111;font-weight:700}
 .sci .ky button.on{background:#3b6fd6}
-.credit{position:absolute;left:14px;bottom:10px;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-weight:700;font-size:clamp(14px,2.4vmin,20px);color:#e6c97a;pointer-events:none;user-select:none;z-index:0}
+.credit{position:absolute;left:14px;bottom:10px;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-weight:700;font-size:clamp(14px,2.4vmin,20px);color:#eef2fb;pointer-events:none;user-select:none;z-index:0}
 #lock .credit{position:static;margin-top:10px}
 .tbcredit{position:static;flex:none;white-space:nowrap;font-size:clamp(11px,2vmin,15px)!important}
 @media(max-width:420px){.tbcredit{font-size:10px!important}}
@@ -86,6 +86,7 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .wp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .wp .g div{height:56px;border-radius:8px;border:2px solid #fff;cursor:pointer;background-size:cover;background-position:center;box-shadow:0 0 0 1px #345;display:flex;align-items:flex-end;justify-content:center;font-size:11px;color:#fff;text-shadow:0 0 3px #000}
 .wp button{margin:6px 4px 0 0;padding:8px 12px;border:0;border-radius:6px;background:#3b6fd6;color:#fff;font-size:14px}
+.urlbar .kb{background:#59627a!important}.urlbar .kb.on{background:#1fb26f!important}
 .vrow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#0d2a1f;direction:ltr;flex:none}.vrow b{color:#5dffb0;font-size:13px;letter-spacing:.1em}.rgs{display:flex;gap:4px;flex:1}.rgs button{flex:1;padding:6px 2px!important;background:#16372a!important;color:#bfeed7!important;border:1px solid #2c6a4f!important;font-size:12px!important}.rgs button.on{background:#1fb26f!important;color:#fff!important;border-color:#5dffb0!important}
 </style></head><body>
 <div id="lock"><img id="lockLogo" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 18px rgba(120,160,255,.5)"><h2 style="margin:0">windoz omar</h2><input id="pw" type="password" placeholder="الباسورد" autocomplete="off"><button id="pwb">دخول</button><p id="pwe"></p><div class="credit">تم التصميم من قبل عمر ابراهيم محمد</div></div>
@@ -231,9 +232,9 @@ async function loadHB(){
  throw new Error('تعذر تحميل مكتبة المتصفح. فشل التحميل من: '+bad.join(' ، ')+'. تأكد إن ملف hyperbeam.js مرفوع جنب windoz.html');
 }
 function remote(a,body){
- body.innerHTML='<div class="rem"><div class="urlbar"><input placeholder="اكتب رابط أو كلمة بحث" value="'+(a.start||'')+'"><button>Go</button></div><div class="quick"><button data-u="https://www.tiktok.com/">تيك توك</button><button data-u="https://www.youtube.com/">يوتيوب</button><button data-u="https://www.bbc.com/news">BBC</button></div>'+(a.id=='vpn'?'<div class="vrow"><b>VPN</b><span class="rgs"><button data-r="NA">🇺🇸 America</button><button data-r="EU">🇪🇺 Europe</button><button data-r="AS">🌏 Asia</button></span></div>':'')+'</div><div class="hb"><div class="msg">اكتب رابط واضغط Go</div></div></div>';
+ body.innerHTML='<div class="rem"><div class="urlbar"><input placeholder="اكتب رابط أو كلمة بحث" value="'+(a.start||'')+'"><button>Go</button><button class="kb" title="Keyboard">⌨</button></div><div class="quick"><button data-u="https://www.tiktok.com/">تيك توك</button><button data-u="https://www.youtube.com/">يوتيوب</button><button data-u="https://www.bbc.com/news">BBC</button></div>'+(a.id=='vpn'?'<div class="vrow"><b>VPN</b><span class="rgs"><button data-r="NA">🇺🇸 America</button><button data-r="EU">🇪🇺 Europe</button><button data-r="AS">🌏 Asia</button></span></div>':'')+'</div><div class="hb"><div class="msg">اكتب رابط واضغط Go</div></div></div>';
  const inp=body.querySelector('input'),hb=body.querySelector('.hb'),msg=hb.querySelector('.msg');
- let inst=null,dead=false,busy=false,lastU='';let tok=0,rg=a.id=='vpn'?(localStorage.getItem('wo_region')||HB_REGION):HB_REGION;if(!/^(NA|EU|AS)$/.test(rg))rg=HB_REGION;const rgB=[...body.querySelectorAll('.rgs button')];const paint=()=>rgB.forEach(x=>x.classList.toggle('on',x.dataset.r==rg));paint();
+ let inst=null,dead=false,busy=false,lastU='';const PK='wo_prof_'+a.id,PROF=()=>{try{return localStorage.getItem(PK)||true}catch(e){return true}};let tok=0,rg=a.id=='vpn'?(localStorage.getItem('wo_region')||HB_REGION):HB_REGION;if(!/^(NA|EU|AS)$/.test(rg))rg=HB_REGION;const rgB=[...body.querySelectorAll('.rgs button')];const paint=()=>rgB.forEach(x=>x.classList.toggle('on',x.dataset.r==rg));paint();
  let sid=null;const endSrv=()=>{if(sid){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})}).catch(()=>{})}catch(e){}sid=null}};
  const kill=()=>{if(inst){try{inst.destroy()}catch(e){}inst=null}endSrv();hb.querySelectorAll('div:not(.msg),iframe').forEach(x=>x.remove())};
  async function start(u,force){
@@ -241,9 +242,9 @@ function remote(a,body){
   const my=++tok;lastU=u;busy=true;kill();msg.style.display='flex';msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';
   try{
    msg.textContent='تحميل المكتبة...';const mod=await loadHB();const region=rg;
-   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:960,height:540})});
+   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:960,height:540,profile:PROF()})});
    if(!r.ok)throw new Error('server '+r.status);
-   const d=await r.json();if(!d.embed_url)throw new Error(d.error?('server: '+d.error+(d.status?' '+d.status:'')+' (جلسة قديمة ممكن لسه شغالة، استنى دقيقة)'):'no embed_url');if(my!==tok){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{})}catch(e){}return}sid=d.session_id;
+   const d=await r.json();if(d.profile_id){try{localStorage.setItem(PK,d.profile_id)}catch(e){}}if(!d.embed_url)throw new Error(d.error?('server: '+d.error+(d.status?' '+d.status:'')+' (جلسة قديمة ممكن لسه شغالة، استنى دقيقة)'):'no embed_url');if(my!==tok){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{})}catch(e){}return}sid=d.session_id;
    if(dead)return;
    msg.textContent='جاري الاتصال بالمتصفح...';
    const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';hb.appendChild(box);
@@ -255,11 +256,13 @@ function remote(a,body){
  }
  rgB.forEach(b=>b.onclick=()=>{rg=b.dataset.r;try{localStorage.setItem('wo_region',rg)}catch(e){}paint();if(lastU||inp.value.trim())start(lastU||inp.value,true)});
  body.querySelector('.urlbar button').onclick=()=>start(inp.value);
+ const kbB=body.querySelector('.kb');let kbOn=false;kbB.onclick=()=>{kbOn=!kbOn;kbB.classList.toggle('on',kbOn);if(!kbOn){const f=hb.querySelector('iframe');if(f)try{f.blur()}catch(e){}}};
+ const kbT=setInterval(()=>{if(kbOn)return;const f=document.activeElement;if(f&&f.tagName=='IFRAME'&&hb.contains(f))try{f.blur()}catch(e){}},200);
  inp.onkeydown=e=>{if(e.key=='Enter')start(inp.value)};
  body.querySelectorAll('.quick button[data-u]').forEach(b=>b.onclick=()=>start(b.dataset.u));
  if(a.start)start(a.start);
  window.addEventListener('pagehide',endSrv);
- const fn=()=>{dead=true;kill()};fn.pause=v=>{if(inst){try{inst.videoPaused=v}catch(e){}}};return fn;
+ const fn=()=>{dead=true;clearInterval(kbT);kill()};fn.pause=v=>{if(inst){try{inst.videoPaused=v}catch(e){}}};return fn;
 }
 /* ===== الآلة الحاسبة العلمية ===== */
 function sci(body){
