@@ -70,6 +70,7 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .mus .ct{display:flex;gap:6px;justify-content:center;padding:4px;flex:none}.mus .ct button{background:#3a3050;min-width:44px}.mus .ct .on{background:#d6336c}
 .mus .ls{flex:1;overflow:auto;min-height:0;padding:0 6px 6px}.mus .it{display:flex;gap:6px;align-items:center;padding:7px;border-radius:6px;font-size:13px;background:#2a2238;margin-top:4px}
 .mus .sp{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 35%,#4a1d4f,#1b1626 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:spin .6s ease both;transition:opacity .5s}.mus .sp.out{opacity:0}.mus .sp i{width:110px;height:110px;border-radius:50%;background-size:cover;background-position:50% 30%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 22px rgba(214,51,108,.6)}.mus .sp b{font-size:20px;color:#eef2fb;direction:rtl}@keyframes spin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.mus input[type=text]{-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation!important;-webkit-touch-callout:default}
 .mus .it.cur{background:#4a2a52}.mus .it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mus .it b{color:#aaa;font-weight:400;padding:0 6px}
 .sci{display:flex;flex-direction:column;height:100%;background:#2a2d31;padding:6px;gap:6px;direction:ltr;overflow:hidden}
 .sci .scr{flex:none;background:#c7d3b4;border:3px solid #111;border-radius:6px;padding:4px 8px;font-family:monospace;color:#111}
@@ -296,7 +297,7 @@ function remote(a,body){
 /* ===== مشغل الموسيقى ===== */
 let YTP=null;function loadYT(){return YTP||(YTP=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';const pr=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{pr&&pr()}catch(e){}ok()};t.onerror=()=>{YTP=null;no(new Error('yt'))};document.head.appendChild(t);setTimeout(()=>{if(!(window.YT&&YT.Player)){YTP=null;no(new Error('yt'))}},12000)}))}
 function music(body){
- body.innerHTML='<div class="mus" style="position:relative"><div class="sp"><i></i><b>عمر ابراهيم محمد</b></div><div class="ad"><input type="text" placeholder="الصق لينك يوتيوب"><button class="go">▶</button><button class="fl" title="ملف">📁</button><input type="file" accept="audio/*" multiple style="display:none"></div><div class="pl"></div><div class="nw">الصق لينك يوتيوب او اختار ملف صوت من موبايلك</div><div class="ct"><button class="pv">⏮</button><button class="pp">⏯</button><button class="nx">⏭</button><button class="rp">🔁</button></div><div class="ls"></div></div>';
+ body.innerHTML='<div class="mus" style="position:relative"><div class="sp"><i></i><b>عمر ابراهيم محمد</b></div><div class="ad"><input type="text" placeholder="الصق لينك يوتيوب"><button class="ps" title="لصق">📋</button><button class="go">▶</button><button class="fl" title="ملف">📁</button><input type="file" accept="audio/*" multiple style="display:none"></div><div class="pl"></div><div class="nw">الصق لينك يوتيوب او اختار ملف صوت من موبايلك</div><div class="ct"><button class="pv">⏮</button><button class="pp">⏯</button><button class="nx">⏭</button><button class="rp">🔁</button></div><div class="ls"></div></div>';
  const inp=body.querySelector('input[type=text]'),fi=body.querySelector('input[type=file]'),pl=body.querySelector('.pl'),nw=body.querySelector('.nw'),ls=body.querySelector('.ls'),rpB=body.querySelector('.rp');
  let list=[];try{list=JSON.parse(localStorage.getItem('wo_music')||'[]').filter(x=>x&&x.id)}catch(e){}
  let cur=-1,rep=true,yt=null,au=null,dead=false,mode='';
@@ -313,6 +314,7 @@ function music(body){
   yt=new YT.Player(h,{videoId:x.id,width:'100%',height:'100%',playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}},onStateChange:e=>{if(e.data===0)next(1);if(e.data===1){try{const t=e.target.getVideoData().title;if(t&&x.t!==t){x.t=t;save();nw.textContent='▶ '+t;draw()}}catch(_){}}},onError:()=>{nw.textContent='الفيديو ده مش بيشتغل هنا. جرب غيره.';setTimeout(()=>next(1),2500)}}});
  }
  function add(q){const id=ytId(q);if(!id){nw.textContent='اللينك مش مفهوم. الصق لينك يوتيوب كامل.';return}list.push({id,t:''});save();draw();if(cur<0||!mode)play(list.length-1)}
+ body.querySelector('.ps').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t){t=prompt('الصق اللينك هنا (اضغط مطولا واختار لصق)','')||''}t=t.trim();if(t){inp.value=t;nw.textContent='تم اللصق. اضغط ▶'}};
  body.querySelector('.go').onclick=()=>{const v=inp.value.trim();if(v){add(v);inp.value=''}};
  inp.onkeydown=e=>{if(e.key=='Enter')body.querySelector('.go').onclick()};
  body.querySelector('.fl').onclick=()=>fi.click();
