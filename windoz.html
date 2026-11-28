@@ -109,6 +109,8 @@ const API='https://windoz-backend.ibrahim2020-gi.workers.dev';
 function TOK(){try{return sessionStorage.getItem('wo_tok')||''}catch(e){return ''}}
 function devId(){try{let d=localStorage.getItem('wo_dev');if(!d||d.length<16){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('wo_dev',d)}return d}catch(e){return 'nodev'+Math.random().toString(16).slice(2,14)}}
 async function devInfo(){const o={ua:navigator.userAgent,platform:navigator.platform||'',screen:screen.width+'x'+screen.height,model:''};try{const u=navigator.userAgentData;if(u){const h=await Promise.race([u.getHighEntropyValues(['model','platform','platformVersion']),new Promise(r=>setTimeout(()=>r({}),800))]);o.model=h.model||'';if(h.platform)o.platform=h.platform+' '+(h.platformVersion||'')}}catch(e){}return o}
+addEventListener('pagehide',e=>{if(!e.persisted){try{sessionStorage.removeItem('wo_tok');sessionStorage.removeItem('wo_ok')}catch(x){}}});
+addEventListener('pageshow',e=>{if(e.persisted&&!TOK())location.reload()});
 function relock(){try{sessionStorage.removeItem('wo_tok');sessionStorage.removeItem('wo_ok')}catch(e){}location.reload()}
 
 (function(){const L=document.getElementById('lock');
@@ -217,6 +219,7 @@ APPS.forEach(a=>{
 });
 layout();addEventListener('resize',layout);
 {const m=document.createElement('div');m.textContent='⛶ ملء الشاشة';m.onclick=()=>{menu.style.display='none';const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d))};menu.appendChild(m)}
+{const m=document.createElement('div');m.textContent='⎋ خروج';m.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}relock()};menu.appendChild(m)}
 document.getElementById('start').onclick=e=>{e.stopPropagation();menu.style.display=menu.style.display=='block'?'none':'block'};
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target.id!='start')menu.style.display='none'});
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000);
