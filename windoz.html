@@ -330,7 +330,11 @@ function music(body){
  '<div class="ct"><span class="pv">⏮</span><div class="pp">▶</div><span class="nx">⏭</span><span class="rp on">🔁</span></div>'+
  '<div class="st"></div><div class="ls"></div><div class="ft"><button class="nt">اختبار الاتصال</button></div></div>';
  const $=s=>body.querySelector(s),inp=$('input[type=text]'),fi=$('input[type=file]'),vw=$('.vw'),cv=$('.cv'),st=$('.st'),ls=$('.ls'),h3=$('.ti2 h3'),h3p=$('.ti2 p'),bar=$('.bar'),fl=$('.fl2'),t1=$('.t1'),t2=$('.t2'),pp=$('.pp'),rpB=$('.rp');
- let list=[],cur=-1,rep=true,dead=false,ctl=null,tm=[];
+ let list=[],cur=-1,rep=true,dead=false,ctl=null,tm=[],cloud=false,tok2=0,sid=null;try{cloud=localStorage.getItem('wo_music_cloud')=='1'}catch(e){}
+ const endSrv=()=>{if(sid){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})}).catch(()=>{})}catch(e){}sid=null}};window.addEventListener('pagehide',endSrv);
+ const setCloud=v=>{cloud=v;try{localStorage.setItem('wo_music_cloud',v?'1':'0')}catch(e){}};
+ const T=(u,ms)=>new Promise(r=>{const c=new AbortController();const x=setTimeout(()=>{c.abort();r(false)},ms);fetch(u,{mode:'no-cors',signal:c.signal,cache:'no-store'}).then(()=>{clearTimeout(x);r(true)},()=>{clearTimeout(x);r(false)})});
+ T('https://www.youtube-nocookie.com/favicon.ico',2500).then(ok=>{if(!dead)setCloud(!ok)});
  try{list=JSON.parse(localStorage.getItem('wo_music2')||'[]').filter(x=>x&&(x.id||x.u))}catch(e){}
  const save=()=>{try{localStorage.setItem('wo_music2',JSON.stringify(list.filter(x=>!x.f).map(x=>({id:x.id,u:x.u,t:x.t}))))}catch(e){}};
  const say=(m,bad)=>{st.textContent=m;st.classList.toggle('bad',!!bad)};
@@ -340,13 +344,31 @@ function music(body){
  const ytId=q=>{q=String(q).trim();const m=q.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(q)?q:null)};
  const prog=(c,d)=>{t1.textContent=fmt(c);t2.textContent=fmt(d);fl.style.width=(d>0?Math.min(100,c/d*100):0)+'%'};
  function draw(){ls.innerHTML='';list.forEach((x,i)=>{const d=document.createElement('div');d.className='it'+(i==cur?' cur':'');d.innerHTML='<span></span><b>✕</b>';d.firstChild.textContent=(i==cur?'▶ ':'')+(x.t||x.name||(x.id?'يوتيوب '+x.id:x.u));d.firstChild.onclick=()=>play(i);d.lastChild.onclick=()=>{if(x.f)URL.revokeObjectURL(x.u);list.splice(i,1);if(i<cur)cur--;else if(i==cur){stop();cur=-1}save();draw()};ls.appendChild(d)})}
- function stop(){clr();window.removeEventListener('message',onMsg);if(ctl&&ctl.kill)ctl.kill();ctl=null;vw.innerHTML='';vw.style.background='';pp.textContent='▶';prog(0,0)}
+ function stop(){tok2++;clr();window.removeEventListener('message',onMsg);if(ctl&&ctl.kill)ctl.kill();ctl=null;endSrv();vw.innerHTML='';vw.style.background='';pp.textContent='▶';prog(0,0)}
  const next=d=>{if(!list.length)return;let n=cur+d;if(n>=list.length){if(!rep)return;n=0}if(n<0)n=list.length-1;play(n)};
  let ytWin=null,ytGot=false;
  function onMsg(e){if(!ytWin||e.source!==ytWin)return;let d=e.data;if(typeof d=='string'){try{d=JSON.parse(d)}catch(x){return}}if(!d||!d.event)return;ytGot=true;
   if(d.event=='onError'){const c=d.info;say(c==100||c==105?'الفيديو مش موجود او خاص (خطأ '+c+')':(c==101||c==150||c==153)?'صاحب الفيديو منع تشغيله خارج يوتيوب (خطأ '+c+'). جرب فيديو تاني':'خطأ في مشغل يوتيوب رقم '+c,true);later(()=>next(1),3500)}
   else if(d.event=='onStateChange'){if(d.info===0)next(1);pp.textContent=d.info===1?'⏸':'▶';if(d.info===1)say('شغال ✓')}
   else if(d.event=='infoDelivery'&&d.info){const i=d.info;if(i.currentTime!=null){prog(i.currentTime,i.duration||0);if(i.duration)t2.dataset.d=i.duration}if(i.videoData){const v=i.videoData;if(v.title){h3.textContent=v.title;h3p.textContent=v.author||'';const x=list[cur];if(x&&x.t!==v.title){x.t=v.title;save();draw()}}}if(i.playerState!=null)pp.textContent=i.playerState===1?'⏸':'▶'}}
+
+ async function playVPN(x){
+  const my=++tok2;say('جاري التشغيل... ممكن ياخد 10-20 ثانية');vw.style.background='#000 url(https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg) center/cover';
+  let inst=null;
+  ctl={toggle:()=>{if(inst||sid){const c=cur;stop();say('اتوقف. اضغط ▶ تاني للتشغيل');cur=c;draw()}else play(cur)},seek:()=>{},kill:()=>{if(inst){try{inst.destroy()}catch(e){}inst=null}}};
+  try{
+   const mod=await loadHB();let rg=HB_REGION;try{rg=localStorage.getItem('wo_region')||HB_REGION}catch(e){}if(!/^(NA|EU|AS)$/.test(rg))rg=HB_REGION;
+   const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://www.youtube.com/watch?v='+x.id+'&autoplay=1',region:rg,width:640,height:360,token:TOK()})});
+   if(r.status==401){relock();return}
+   if(!r.ok)throw new Error('server '+r.status);
+   const d=await r.json();if(!d.embed_url)throw new Error(d.error?('server: '+d.error):'no embed_url');
+   if(my!==tok2||dead){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{})}catch(e){}return}
+   sid=d.session_id;const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';vw.appendChild(box);
+   inst=await mod.default(box,d.embed_url,{delegateKeyboard:false});
+   if(my!==tok2||dead){try{inst.destroy()}catch(e){}inst=null;return}
+   pp.textContent='■';say('شغال. لو مفيش صوت او فيديو اضغط جوا الفيديو مرة. الاغنية الجاية بتتشغل بالزرار ⏭');
+  }catch(e){if(my===tok2){const m=String(e&&e.message||e);say('تعذر التشغيل: '+m+(/المكتبة|Timed out|offline|Failed|fetch/i.test(m)?' (ممكن الشبكة بتحجب الخدمة)':''),true)}}
+ }
  function playYT(x){
   const f=document.createElement('iframe');
   f.setAttribute('allow','autoplay; encrypted-media; fullscreen; picture-in-picture');f.setAttribute('allowfullscreen','');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
@@ -358,8 +380,8 @@ function music(body){
   const hello=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');['onStateChange','onError'].forEach(n=>cmd('addEventListener',[n]))}catch(e){}};
   let loaded=false;f.onload=()=>{loaded=true;ytWin=f.contentWindow;hello();[400,1200,2500].forEach(t=>later(hello,t))};
   vw.appendChild(f);say('جاري تشغيل يوتيوب...');
-  later(()=>{if(!loaded)say('مشغل يوتيوب مش بيفتح: الشبكة بتحجب youtube (اضغط اختبار الاتصال تحت)',true)},8000);
-  later(()=>{if(loaded&&!ytGot)say('الصفحة فتحت بس يوتيوب مردش. غالبا الشبكة بتحجب جزء منه. جرب اضغط ▶ جوا الفيديو او اختبار الاتصال',true)},11000);
+  later(()=>{if(!loaded){setCloud(true);if(cur>=0&&list[cur]===x)play(cur)}},6000);
+  later(()=>{if(loaded&&!ytGot){setCloud(true);if(cur>=0&&list[cur]===x)play(cur)}},9000);
   ctl={toggle:()=>{pp.textContent=='⏸'?cmd('pauseVideo'):cmd('playVideo')},seek:r=>{const d=parseFloat(t2.dataset.d||0);cmd('seekTo',[r*(parseFloat(t2.dataset.d)||0),true])},kill:()=>{}};
   const tick=setInterval(()=>{if(dead||!ytWin)return;try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}},2000);tm.push(tick);
  }
@@ -372,7 +394,7 @@ function music(body){
   a.play().catch(e=>{if(e&&e.name=='NotAllowedError')say('المتصفح منع التشغيل التلقائي. اضغط زرار ▶ الكبير',true)});
   ctl={toggle:()=>{a.paused?a.play().catch(()=>{}):a.pause()},seek:r=>{if(a.duration)a.currentTime=r*a.duration},kill:()=>{a.pause();a.removeAttribute('src');a.load()}};
  }
- function play(i){const x=list[i];if(!x)return;stop();cur=i;draw();h3.textContent=x.t||x.name||'جاري التحميل';h3p.textContent='';if(x.id)playYT(x);else playA(x)}
+ function play(i){const x=list[i];if(!x)return;stop();cur=i;draw();h3.textContent=x.t||x.name||'جاري التحميل';h3p.textContent='';if(x.id){if(cloud)playVPN(x);else playYT(x)}else playA(x)}
  function add(q){q=q.trim();if(!q)return;const id=ytId(q);let x;if(id)x={id,t:''};else if(/^https?:\/\/\S+$/i.test(q))x={u:q,t:decodeURIComponent(q.split('?')[0].split('/').pop()||'mp3')};else{say('اللينك مش مفهوم. الصق لينك يوتيوب كامل او لينك mp3 مباشر',true);return}
   list.push(x);save();const n=list.length-1;play(n)}
  $('.go').onclick=()=>{const v=inp.value;if(v.trim()){inp.value='';add(v)}else if(ctl)ctl.toggle()};
@@ -389,7 +411,7 @@ function music(body){
   say(m,!(a&&b))};
  draw();
  {const sp=$('.sp');sp.querySelector('i').style.backgroundImage='url('+LOGO+')';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),520)},5000)}
- return ()=>{dead=true;stop();list.forEach(x=>x.f&&URL.revokeObjectURL(x.u))};
+ return ()=>{dead=true;stop();window.removeEventListener('pagehide',endSrv);list.forEach(x=>x.f&&URL.revokeObjectURL(x.u))};
 }
 /* ===== الآلة الحاسبة العلمية ===== */
 function sci(body){
