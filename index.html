@@ -332,23 +332,24 @@ render(null);window.__logo=document.querySelector('.hub-logo-img').src;
 })();
 </script>
 <style>
-#qz{direction:ltr;width:min(70vw,280px);aspect-ratio:1/1;margin:30px auto 26px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;padding:12px;border:1px solid rgba(120,160,255,.22);border-radius:20px;background:rgba(10,20,50,.45);opacity:.85;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#qz i{--c:#8fb4ff;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:14px;background:rgba(120,160,255,.05)}
-#qz i[data-q="0"]{--c:#ff6b9a}#qz i[data-q="1"]{--c:#ffd24a}#qz i[data-q="2"]{--c:#4af0b0}#qz i[data-q="3"]{--c:#7aa8ff}
-#qz i::before{content:"";width:56%;aspect-ratio:1/1;border-radius:50%;border:2px solid var(--c);opacity:.6;transition:.2s}
-#qz i::after{content:"";position:absolute;width:56%;aspect-ratio:1/1;border-radius:50%;border:3px solid var(--c);opacity:0;pointer-events:none}
-#qz i.on::before{background:var(--c);opacity:1;box-shadow:0 0 26px 10px var(--c);transform:scale(1.1)}
+#qz{direction:ltr;width:min(94vw,460px);margin:30px auto 26px;display:flex;gap:8px;opacity:.85;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#qz .qs{flex:1;aspect-ratio:1/1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px;border:1px solid rgba(120,160,255,.22);border-radius:14px;background:rgba(10,20,50,.45)}
+#qz i{--c:#8fb4ff;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;background:rgba(120,160,255,.05)}
+#qz i::before{content:"";width:60%;aspect-ratio:1/1;border-radius:50%;border:2px solid var(--c);opacity:.6;transition:.2s}
+#qz i::after{content:"";position:absolute;width:60%;aspect-ratio:1/1;border-radius:50%;border:3px solid var(--c);opacity:0;pointer-events:none}
+#qz i.on::before{background:var(--c);opacity:1;box-shadow:0 0 18px 6px var(--c);transform:scale(1.1)}
 #qz i.on::after{animation:qzr .6s ease-out}
 @keyframes qzr{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
 </style>
-<div id="qz"><i data-q="0" style="grid-area:1/1"></i><i data-q="1" style="grid-area:1/2"></i><i data-q="3" style="grid-area:2/1"></i><i data-q="2" style="grid-area:2/2"></i></div>
+<div id="qz"><div class="qs"><i data-n="0" style="--c:#ff6b9a"></i><i data-n="1" style="--c:#ffd24a"></i><i data-n="6" style="--c:#ff6b9a"></i><i data-n="7" style="--c:#ffd24a"></i></div><div class="qs"><i data-n="2" style="--c:#4af0b0"></i><i data-n="3" style="--c:#7aa8ff"></i><i data-n="8" style="--c:#4af0b0"></i><i data-n="9" style="--c:#7aa8ff"></i></div><div class="qs"><i data-n="4" style="--c:#c58cff"></i><i data-n="5" style="--c:#ff9a4a"></i><i data-n="10" style="--c:#c58cff"></i><i data-n="11" style="--c:#ff9a4a"></i></div></div>
 <script>
-(function(){var S={'1032':'pass.html','1023':'vpn.html'},buf='',el=document.getElementById('qz');
-function ok(x){for(var k in S)if(k.indexOf(x)===0)return true;return false}
+(function(){var S=[[[5,4,3,2,1,0,6,7,8,9,10,11],'admin.html'],[[0,1,2,3,4,5,11,10,9,8,7,6],'vpn.html']],buf=[],el=document.getElementById('qz');
+function pre(x){for(var i=0;i<S.length;i++){var q=S[i][0],ok=x.length<=q.length;for(var j=0;ok&&j<x.length;j++)if(q[j]!==x[j])ok=false;if(ok)return i}return -1}
 el.addEventListener('click',function(e){var t=e.target.closest('i');if(!t)return;
 t.classList.add('on');setTimeout(function(){t.classList.remove('on')},500);
-var c=t.getAttribute('data-q');buf+=c;if(!ok(buf))buf=ok(c)?c:'';
-if(S[buf]){var u=S[buf];buf='';setTimeout(function(){location.href=u},400)}});})();
+var c=+t.getAttribute('data-n');buf.push(c);if(pre(buf)<0)buf=pre([c])>=0?[c]:[];
+for(var i=0;i<S.length;i++){if(buf.length===S[i][0].length&&pre(buf)===i){var u=S[i][1];buf=[];setTimeout(function(){location.href=u},400);break}}});})();
 </script>
+
 </body>
 </html>
