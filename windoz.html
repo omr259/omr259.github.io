@@ -63,6 +63,14 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .rem .hb>.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;z-index:1;pointer-events:none}
 .rem .quick{display:flex;gap:4px;padding:4px;background:#eef;flex:none;direction:rtl}
 .rem .quick button,.urlbar button{padding:5px 10px;border:0;border-radius:5px;background:#3b6fd6;color:#fff;font-size:13px}
+.mus{display:flex;flex-direction:column;height:100%;background:#1b1626;color:#fff;direction:ltr;overflow:hidden}
+.mus .ad{display:flex;gap:4px;padding:6px;flex:none}.mus input[type=text]{flex:1;min-width:0;padding:7px;border:0;border-radius:6px;font-size:14px}
+.mus button{border:0;border-radius:6px;background:#d6336c;color:#fff;padding:7px 10px;font-size:14px}.mus .pl{width:100%;flex:none;background:#000;aspect-ratio:16/9;max-height:34%;position:relative}
+.mus .pl>*{position:absolute;inset:0;width:100%;height:100%}.mus .nw{padding:6px 8px;font-size:13px;flex:none;min-height:34px;color:#f6c}
+.mus .ct{display:flex;gap:6px;justify-content:center;padding:4px;flex:none}.mus .ct button{background:#3a3050;min-width:44px}.mus .ct .on{background:#d6336c}
+.mus .ls{flex:1;overflow:auto;min-height:0;padding:0 6px 6px}.mus .it{display:flex;gap:6px;align-items:center;padding:7px;border-radius:6px;font-size:13px;background:#2a2238;margin-top:4px}
+.mus .sp{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 35%,#4a1d4f,#1b1626 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:spin .6s ease both;transition:opacity .5s}.mus .sp.out{opacity:0}.mus .sp i{width:110px;height:110px;border-radius:50%;background-size:cover;background-position:50% 30%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 22px rgba(214,51,108,.6)}.mus .sp b{font-size:20px;color:#eef2fb;direction:rtl}@keyframes spin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.mus .it.cur{background:#4a2a52}.mus .it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mus .it b{color:#aaa;font-weight:400;padding:0 6px}
 .sci{display:flex;flex-direction:column;height:100%;background:#2a2d31;padding:6px;gap:6px;direction:ltr;overflow:hidden}
 .sci .scr{flex:none;background:#c7d3b4;border:3px solid #111;border-radius:6px;padding:4px 8px;font-family:monospace;color:#111}
 .sci .ex{font-size:14px;min-height:20px;word-break:break-all;text-align:left}
@@ -139,7 +147,8 @@ const ICONS={
  snake:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#14532d"/><path d="M12 36h16a6 6 0 0 0 0-12H20a6 6 0 0 1 0-12h14" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="12" r="3.5" fill="#ef4444"/></svg>',
  g2048:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#edc22e"/><text x="24" y="31" font-size="19" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">2048</text></svg>',
  ttt:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0f1a2b"/><path d="M19 8v32M29 8v32M8 19h32M8 29h32" stroke="#4b6a9b" stroke-width="2.5" stroke-linecap="round"/><path d="M10 10l7 7M17 10l-7 7" stroke="#ff6b6b" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="34" r="4.5" fill="none" stroke="#5eead4" stroke-width="3"/></svg>',
- memory:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4c3aa8"/><rect x="8" y="8" width="14" height="14" rx="3" fill="#f4f1ff"/><rect x="26" y="8" width="14" height="14" rx="3" fill="#8b7be8"/><rect x="8" y="26" width="14" height="14" rx="3" fill="#8b7be8"/><rect x="26" y="26" width="14" height="14" rx="3" fill="#f4f1ff"/><path d="M15 11l1.6 3.4 3.6.4-2.7 2.4.8 3.6L15 19l-3.3 1.8.8-3.6-2.7-2.4 3.6-.4z" fill="#f0a020" transform="translate(1 0)"/></svg>'
+ memory:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4c3aa8"/><rect x="8" y="8" width="14" height="14" rx="3" fill="#f4f1ff"/><rect x="26" y="8" width="14" height="14" rx="3" fill="#8b7be8"/><rect x="8" y="26" width="14" height="14" rx="3" fill="#8b7be8"/><rect x="26" y="26" width="14" height="14" rx="3" fill="#f4f1ff"/><path d="M15 11l1.6 3.4 3.6.4-2.7 2.4.8 3.6L15 19l-3.3 1.8.8-3.6-2.7-2.4 3.6-.4z" fill="#f0a020" transform="translate(1 0)"/></svg>',
+ music:'<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#d6336c"/><path d="M20 12v18.5a5 5 0 1 0 3 4.5V19l12-3v10.5a5 5 0 1 0 3 4.5V9z" fill="#fff"/></svg>'
 };
 const APPS=[
  {id:'site',ic:'site',name:'omar website',type:'url',url:'https://omr259.github.io/',w:520,h:420},
@@ -153,6 +162,7 @@ const APPS=[
  {id:'g2048',ic:'g2048',name:'2048',type:'g2048',w:340,h:480},
  {id:'ttt',ic:'ttt',name:'Tic Tac Toe',type:'ttt',w:320,h:420},
  {id:'memory',ic:'memory',name:'Memory',type:'memory',w:340,h:460},
+ {id:'music',ic:'music',name:'Music',type:'music',w:340,h:520},
  {id:'wall',ic:'wall',name:'Wallpaper',type:'wall',w:360,h:360},
  {id:'about',ic:'about',name:'About',type:'html',html:'<div class="pad" style="direction:ltr"><h3>windoz omar</h3><p>Drag a window by its title bar, maximize with ▢, minimize with ─, resize from the corner. Drag desktop icons to rearrange them.</p></div>'}
 ];
@@ -281,6 +291,38 @@ function remote(a,body){
  if(a.start)start(a.start);
  window.addEventListener('pagehide',endSrv);
  const fn=()=>{dead=true;clearInterval(kbT);kill()};fn.pause=v=>{if(inst){try{inst.videoPaused=v}catch(e){}}};return fn;
+}
+
+/* ===== مشغل الموسيقى ===== */
+let YTP=null;function loadYT(){return YTP||(YTP=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';const pr=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{pr&&pr()}catch(e){}ok()};t.onerror=()=>{YTP=null;no(new Error('yt'))};document.head.appendChild(t);setTimeout(()=>{if(!(window.YT&&YT.Player)){YTP=null;no(new Error('yt'))}},12000)}))}
+function music(body){
+ body.innerHTML='<div class="mus" style="position:relative"><div class="sp"><i></i><b>عمر ابراهيم محمد</b></div><div class="ad"><input type="text" placeholder="الصق لينك يوتيوب"><button class="go">▶</button><button class="fl" title="ملف">📁</button><input type="file" accept="audio/*" multiple style="display:none"></div><div class="pl"></div><div class="nw">الصق لينك يوتيوب او اختار ملف صوت من موبايلك</div><div class="ct"><button class="pv">⏮</button><button class="pp">⏯</button><button class="nx">⏭</button><button class="rp">🔁</button></div><div class="ls"></div></div>';
+ const inp=body.querySelector('input[type=text]'),fi=body.querySelector('input[type=file]'),pl=body.querySelector('.pl'),nw=body.querySelector('.nw'),ls=body.querySelector('.ls'),rpB=body.querySelector('.rp');
+ let list=[];try{list=JSON.parse(localStorage.getItem('wo_music')||'[]').filter(x=>x&&x.id)}catch(e){}
+ let cur=-1,rep=true,yt=null,au=null,dead=false,mode='';
+ const save=()=>{try{localStorage.setItem('wo_music',JSON.stringify(list.filter(x=>x.id).map(x=>({id:x.id,t:x.t}))))}catch(e){}};
+ const ytId=q=>{const m=String(q).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(q.trim())?q.trim():null)};
+ function draw(){ls.innerHTML='';list.forEach((x,i)=>{const d=document.createElement('div');d.className='it'+(i==cur?' cur':'');d.innerHTML='<span></span><b>✕</b>';d.firstChild.textContent=(i==cur?'▶ ':'')+(x.t||(x.id?'يوتيوب '+x.id:x.name));d.firstChild.onclick=()=>play(i);d.lastChild.onclick=()=>{if(x.url)URL.revokeObjectURL(x.url);list.splice(i,1);if(i<cur)cur--;else if(i==cur){stop();cur=-1}save();draw()};ls.appendChild(d)})}
+ function stop(){if(yt){try{yt.destroy()}catch(e){}yt=null}if(au){au.pause();au.src='';au=null}pl.innerHTML='';mode=''}
+ const next=d=>{if(!list.length)return;let n=cur+d;if(n>=list.length){if(!rep)return;n=0}if(n<0)n=list.length-1;play(n)};
+ async function play(i){const x=list[i];if(!x)return;stop();cur=i;draw();
+  if(x.url){mode='a';au=document.createElement('audio');au.controls=true;au.src=x.url;au.autoplay=true;au.style.cssText='position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:96%;margin:auto';au.onended=()=>next(1);pl.appendChild(au);nw.textContent='▶ '+x.name;au.play().catch(()=>{});return}
+  mode='y';nw.textContent='جاري التحميل...';
+  try{await loadYT()}catch(e){nw.textContent='تعذر تحميل مشغل يوتيوب. الشبكة ممكن بتحجبه.';return}
+  if(dead)return;const h=document.createElement('div');pl.appendChild(h);
+  yt=new YT.Player(h,{videoId:x.id,width:'100%',height:'100%',playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}},onStateChange:e=>{if(e.data===0)next(1);if(e.data===1){try{const t=e.target.getVideoData().title;if(t&&x.t!==t){x.t=t;save();nw.textContent='▶ '+t;draw()}}catch(_){}}},onError:()=>{nw.textContent='الفيديو ده مش بيشتغل هنا. جرب غيره.';setTimeout(()=>next(1),2500)}}});
+ }
+ function add(q){const id=ytId(q);if(!id){nw.textContent='اللينك مش مفهوم. الصق لينك يوتيوب كامل.';return}list.push({id,t:''});save();draw();if(cur<0||!mode)play(list.length-1)}
+ body.querySelector('.go').onclick=()=>{const v=inp.value.trim();if(v){add(v);inp.value=''}};
+ inp.onkeydown=e=>{if(e.key=='Enter')body.querySelector('.go').onclick()};
+ body.querySelector('.fl').onclick=()=>fi.click();
+ fi.onchange=()=>{const first=list.length;[...fi.files].forEach(f=>list.push({id:'',name:f.name,url:URL.createObjectURL(f)}));fi.value='';draw();if(cur<0||!mode)play(first)};
+ body.querySelector('.pv').onclick=()=>next(-1);body.querySelector('.nx').onclick=()=>next(1);
+ body.querySelector('.pp').onclick=()=>{if(mode=='a'&&au){au.paused?au.play():au.pause()}else if(yt){try{yt.getPlayerState()==1?yt.pauseVideo():yt.playVideo()}catch(e){}}};
+ rpB.classList.add('on');rpB.onclick=()=>{rep=!rep;rpB.classList.toggle('on',rep)};
+ draw();
+ {const sp=body.querySelector('.sp');sp.querySelector('i').style.backgroundImage='url('+LOGO+')';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),520)},5000)}
+ const fn=()=>{dead=true;stop();list.forEach(x=>x.url&&URL.revokeObjectURL(x.url))};return fn;
 }
 /* ===== الآلة الحاسبة العلمية ===== */
 function sci(body){
@@ -415,6 +457,7 @@ function content(a,body){
  else if(a.type=='g2048'){return g2048(body)}
  else if(a.type=='ttt'){return ttt(body)}
  else if(a.type=='memory'){return memory(body)}
+ else if(a.type=='music'){return music(body)}
 }
 function clampWin(w){if(w.classList.contains('max'))return;const W=Math.min(w.offsetWidth,VW()-8),H=Math.min(w.offsetHeight,VH()-8);w.style.width=W+'px';w.style.height=H+'px';w.style.left=Math.max(0,Math.min(VW()-W,w.offsetLeft))+'px';w.style.top=Math.max(0,Math.min(VH()-H,w.offsetTop))+'px'}
 function clampAll(){Object.values(wins).forEach(o=>clampWin(o.w))}
