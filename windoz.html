@@ -86,7 +86,7 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .wp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .wp .g div{height:56px;border-radius:8px;border:2px solid #fff;cursor:pointer;background-size:cover;background-position:center;box-shadow:0 0 0 1px #345;display:flex;align-items:flex-end;justify-content:center;font-size:11px;color:#fff;text-shadow:0 0 3px #000}
 .wp button{margin:6px 4px 0 0;padding:8px 12px;border:0;border-radius:6px;background:#3b6fd6;color:#fff;font-size:14px}
-.urlbar .kb{background:#59627a!important}.urlbar .kb.on{background:#1fb26f!important}
+.urlbar .kb,.urlbar .pt{background:#59627a!important}.urlbar .kb.on,.urlbar .pt.on{background:#1fb26f!important}
 .vrow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#0d2a1f;direction:ltr;flex:none}.vrow b{color:#5dffb0;font-size:13px;letter-spacing:.1em}.rgs{display:flex;gap:4px;flex:1}.rgs button{flex:1;padding:6px 2px!important;background:#16372a!important;color:#bfeed7!important;border:1px solid #2c6a4f!important;font-size:12px!important}.rgs button.on{background:#1fb26f!important;color:#fff!important;border-color:#5dffb0!important}
 #lock.done>input,#lock.done>button,#lock.done>#pwe{display:none!important}
 #lock.done{animation:lkout .45s ease 1.25s forwards}
@@ -248,9 +248,9 @@ async function loadHB(){
  throw new Error('تعذر تحميل مكتبة المتصفح. فشل التحميل من: '+bad.join(' ، ')+'. تأكد إن ملف hyperbeam.js مرفوع جنب windoz.html');
 }
 function remote(a,body){
- body.innerHTML='<div class="rem"><div class="urlbar"><input placeholder="اكتب رابط أو كلمة بحث" value="'+(a.start||'')+'"><button>Go</button><button class="kb" title="Keyboard">⌨</button></div><div class="quick"><button data-u="https://www.tiktok.com/">تيك توك</button><button data-u="https://www.youtube.com/">يوتيوب</button><button data-u="https://www.bbc.com/news">BBC</button></div>'+(a.id=='vpn'?'<div class="vrow"><b>VPN</b><span class="rgs"><button data-r="NA">🇺🇸 America</button><button data-r="EU">🇪🇺 Europe</button><button data-r="AS">🌏 Asia</button></span></div>':'')+'</div><div class="hb"><div class="msg">اكتب رابط واضغط Go</div></div></div>';
+ body.innerHTML='<div class="rem"><div class="urlbar"><input placeholder="اكتب رابط أو كلمة بحث" value="'+(a.start||'')+'"><button>Go</button><button class="kb" title="Keyboard">⌨</button><button class="pt" title="Portrait">📱</button></div><div class="quick"><button data-u="https://www.tiktok.com/">تيك توك</button><button data-u="https://www.youtube.com/">يوتيوب</button><button data-u="https://www.bbc.com/news">BBC</button></div>'+(a.id=='vpn'?'<div class="vrow"><b>VPN</b><span class="rgs"><button data-r="NA">🇺🇸 America</button><button data-r="EU">🇪🇺 Europe</button><button data-r="AS">🌏 Asia</button></span></div>':'')+'<div class="hb"><div class="msg">اكتب رابط واضغط Go</div></div></div>';
  const inp=body.querySelector('input'),hb=body.querySelector('.hb'),msg=hb.querySelector('.msg');
- let inst=null,dead=false,busy=false,lastU='';const PK='wo_prof_'+a.id,PROF=()=>{try{return localStorage.getItem(PK)||true}catch(e){return true}};let tok=0,rg=a.id=='vpn'?(localStorage.getItem('wo_region')||HB_REGION):HB_REGION;if(!/^(NA|EU|AS)$/.test(rg))rg=HB_REGION;const rgB=[...body.querySelectorAll('.rgs button')];const paint=()=>rgB.forEach(x=>x.classList.toggle('on',x.dataset.r==rg));paint();
+ let inst=null,dead=false,busy=false,lastU='',port=false,kbOn=false,curBox=null,curSZ=null;try{port=localStorage.getItem('wo_port')=='1'}catch(e){}const ptB=body.querySelector('.pt');ptB.classList.toggle('on',port);const SZ=()=>{const r=hb.getBoundingClientRect();let W=Math.floor(r.width),H=Math.floor(r.height);if(W<200||H<150)return{w:960,h:540,bw:0};if(port){const pw=Math.min(W,Math.floor(H*9/16));W=pw}const k=Math.min(1,1280/Math.max(W,H),Math.sqrt(1920*1080/(W*H)));let w=Math.max(320,Math.round(W*k/2)*2),h=Math.max(240,Math.round(H*k/2)*2);return{w:w,h:h,bw:port?W:0}};const PK='wo_prof_'+a.id,PROF=()=>{try{return localStorage.getItem(PK)||true}catch(e){return true}};let tok=0,rg=a.id=='vpn'?(localStorage.getItem('wo_region')||HB_REGION):HB_REGION;if(!/^(NA|EU|AS)$/.test(rg))rg=HB_REGION;const rgB=[...body.querySelectorAll('.rgs button')];const paint=()=>rgB.forEach(x=>x.classList.toggle('on',x.dataset.r==rg));paint();
  let sid=null;const endSrv=()=>{if(sid){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})}).catch(()=>{})}catch(e){}sid=null}};
  const kill=()=>{if(inst){try{inst.destroy()}catch(e){}inst=null}endSrv();hb.querySelectorAll('div:not(.msg),iframe').forEach(x=>x.remove())};
  async function start(u,force){
@@ -258,14 +258,14 @@ function remote(a,body){
   const my=++tok;lastU=u;busy=true;kill();msg.style.display='flex';msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';
   try{
    msg.textContent='تحميل المكتبة...';const mod=await loadHB();const region=rg;
-   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:960,height:540,profile:PROF(),token:TOK()})});
+   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const SZ0=SZ();const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:SZ0.w,height:SZ0.h,profile:PROF(),token:TOK()})});
    if(r.status==401){relock();return}
    if(!r.ok)throw new Error('server '+r.status);
    const d=await r.json();if(d.profile_id){try{localStorage.setItem(PK,d.profile_id)}catch(e){}}if(!d.embed_url)throw new Error(d.error?('server: '+d.error+(d.status?' '+d.status:'')+' (جلسة قديمة ممكن لسه شغالة، استنى دقيقة)'):'no embed_url');if(my!==tok){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{})}catch(e){}return}sid=d.session_id;
    if(dead)return;
    msg.textContent='جاري الاتصال بالمتصفح...';
-   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';hb.appendChild(box);
-   inst=await mod.default(box,d.embed_url);
+   const box=document.createElement('div');box.style.cssText=SZ0.bw?('position:absolute;top:0;bottom:0;left:50%;width:'+SZ0.bw+'px;transform:translateX(-50%)'):'position:absolute;inset:0';hb.appendChild(box);
+   curBox=box;curSZ=SZ0;inst=await mod.default(box,d.embed_url,{delegateKeyboard:false});try{inst.delegateKeyboard=kbOn}catch(e){}
    if(dead||my!==tok){kill();return}
    msg.style.display='none';
   }catch(e){msg.style.display='flex';{const m=String(e&&e.message||e);msg.textContent='فشل التشغيل: '+m+(/Timed out|offline|fetch|Failed/i.test(m)&&!/المكتبة/.test(m)?' . ممكن الشبكة بتحجب hyperbeam.com أو الاتصال ضعيف.':'')}}
@@ -273,8 +273,9 @@ function remote(a,body){
  }
  rgB.forEach(b=>b.onclick=()=>{rg=b.dataset.r;try{localStorage.setItem('wo_region',rg)}catch(e){}paint();if(lastU||inp.value.trim())start(lastU||inp.value,true)});
  body.querySelector('.urlbar button').onclick=()=>start(inp.value);
- const kbB=body.querySelector('.kb');let kbOn=false;kbB.onclick=()=>{kbOn=!kbOn;kbB.classList.toggle('on',kbOn);if(!kbOn){const f=hb.querySelector('iframe');if(f)try{f.blur()}catch(e){}}};
- const kbT=setInterval(()=>{if(kbOn)return;const f=document.activeElement;if(f&&f.tagName=='IFRAME'&&hb.contains(f))try{f.blur()}catch(e){}},200);
+ ptB.onclick=()=>{port=!port;try{localStorage.setItem('wo_port',port?'1':'0')}catch(e){}ptB.classList.toggle('on',port);if(lastU||inp.value.trim())start(lastU||inp.value,true)};const kbB=body.querySelector('.kb');kbB.onclick=()=>{kbOn=!kbOn;kbB.classList.toggle('on',kbOn);if(inst){try{inst.delegateKeyboard=kbOn}catch(e){}}if(!kbOn){const f=hb.querySelector('iframe');if(f)try{f.blur()}catch(e){}}};
+ const unf=()=>{if(kbOn)return;const f=document.activeElement;if(f&&f.tagName=='IFRAME'&&hb.contains(f))try{f.blur()}catch(e){}};const kbT=setInterval(unf,60);const burst=()=>{if(kbOn)return;[0,30,80,160,320,600].forEach(t=>setTimeout(unf,t))};['touchstart','touchend','pointerup','click'].forEach(ev=>hb.addEventListener(ev,burst,true));window.addEventListener('blur',burst);
+ let rzT=0;const doRz=()=>{if(!inst||!curBox||busy)return;const n=SZ();if(!n||!curSZ)return;if(Math.abs(n.w-curSZ.w)<24&&Math.abs(n.h-curSZ.h)<24&&(!!n.bw)===(!!curSZ.bw))return;try{if(n.w*n.h>(inst.maxArea||1e9))return;inst.resize(n.w,n.h);curSZ=n;curBox.style.cssText=n.bw?('position:absolute;top:0;bottom:0;left:50%;width:'+n.bw+'px;transform:translateX(-50%)'):'position:absolute;inset:0'}catch(e){}};const rzF=()=>{clearTimeout(rzT);rzT=setTimeout(doRz,700)};window.addEventListener('resize',rzF);window.addEventListener('orientationchange',rzF);try{new ResizeObserver(rzF).observe(hb)}catch(e){}
  inp.onkeydown=e=>{if(e.key=='Enter')start(inp.value)};
  body.querySelectorAll('.quick button[data-u]').forEach(b=>b.onclick=()=>start(b.dataset.u));
  if(a.start)start(a.start);
