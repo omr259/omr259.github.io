@@ -88,8 +88,15 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 .wp button{margin:6px 4px 0 0;padding:8px 12px;border:0;border-radius:6px;background:#3b6fd6;color:#fff;font-size:14px}
 .urlbar .kb{background:#59627a!important}.urlbar .kb.on{background:#1fb26f!important}
 .vrow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#0d2a1f;direction:ltr;flex:none}.vrow b{color:#5dffb0;font-size:13px;letter-spacing:.1em}.rgs{display:flex;gap:4px;flex:1}.rgs button{flex:1;padding:6px 2px!important;background:#16372a!important;color:#bfeed7!important;border:1px solid #2c6a4f!important;font-size:12px!important}.rgs button.on{background:#1fb26f!important;color:#fff!important;border-color:#5dffb0!important}
+#lock.done>input,#lock.done>button,#lock.done>#pwe{display:none!important}
+#lock.done{animation:lkout .45s ease 1.25s forwards}
+#lock.done #lockLogo{animation:lkpop 1s ease both}
+#lock.done .wl{margin-top:16px;color:#cfe0ff;font-size:20px;font-weight:700;animation:lktx .8s ease .35s both}
+@keyframes lkpop{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(120,170,255,.8)}50%{transform:scale(1.12);box-shadow:0 0 0 26px rgba(120,170,255,0)}100%{transform:scale(1);box-shadow:0 0 22px rgba(120,160,255,.6)}}
+@keyframes lktx{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes lkout{to{opacity:0;transform:scale(1.04)}}
 </style></head><body>
-<div id="lock"><img id="lockLogo" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 18px rgba(120,160,255,.5)"><h2 style="margin:0">windoz omar</h2><input id="pw" type="password" placeholder="الباسورد" autocomplete="off"><button id="pwb">دخول</button><p id="pwe"></p><div class="credit">تم التصميم من قبل عمر ابراهيم محمد</div></div>
+<div id="lock"><img id="lockLogo" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 18px rgba(120,160,255,.5)"><h2 style="margin:0">windoz omar</h2><input id="pw" type="password" placeholder="الكود" autocomplete="off" autocapitalize="off" autocorrect="off"><button id="pwb">دخول</button><p id="pwe"></p><div class="credit">تم التصميم من قبل عمر ابراهيم محمد</div></div>
 <div id="desk"><div class="icons" id="icons"></div></div>
 <div id="menu"></div>
 <div id="bar"><button id="start">☰ ابدأ</button><div id="tasks"></div><div class="credit tbcredit">تم التصميم من قبل عمر ابراهيم محمد</div><div id="clock"></div></div>
@@ -97,19 +104,25 @@ textarea{width:100%;height:100%;border:0;padding:10px;font-size:15px;resize:none
 function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement){const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}}catch(e){}}
 /* لو الصفحة اتفتحت وهو داخل بالفعل: اول لمسة تفتح ملء الشاشة */
 if(sessionStorage.getItem('wo_ok')=='1'){const once=()=>{goFull();removeEventListener('pointerdown',once)};addEventListener('pointerdown',once)}
-/* ===== غيّر الباسورد من هنا ===== */
-const PASSWORD='9802'; /* باسورد عمر الثابت */
-/* ===== كود الساعة (نفس الدالة في windoz.html و pass.html) ===== */
-const SEED='omar-windoz-7Q4xK92z';
-function hourKey(off){const d=new Date(Date.now()+(off||0)*3600000);const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(d).reduce((o,x)=>(o[x.type]=x.value,o),{});return p.year+'-'+p.month+'-'+p.day+'-'+(p.hour=='24'?'00':p.hour)}
-function hashCode(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0))}
-function hourCode(off){return String(hashCode(SEED+'|'+hourKey(off))%1000000).padStart(6,'0')}
+/* ===== الدخول بالكود: السيرفر هو اللي بيفحص (مفيش باسورد في الصفحة) ===== */
+const API='https://windoz-backend.ibrahim2020-gi.workers.dev';
+function TOK(){try{return sessionStorage.getItem('wo_tok')||''}catch(e){return ''}}
+function devId(){try{let d=localStorage.getItem('wo_dev');if(!d||d.length<16){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('wo_dev',d)}return d}catch(e){return 'nodev'+Math.random().toString(16).slice(2,14)}}
+async function devInfo(){const o={ua:navigator.userAgent,platform:navigator.platform||'',screen:screen.width+'x'+screen.height,model:''};try{const u=navigator.userAgentData;if(u){const h=await Promise.race([u.getHighEntropyValues(['model','platform','platformVersion']),new Promise(r=>setTimeout(()=>r({}),800))]);o.model=h.model||'';if(h.platform)o.platform=h.platform+' '+(h.platformVersion||'')}}catch(e){}return o}
+function relock(){try{sessionStorage.removeItem('wo_tok');sessionStorage.removeItem('wo_ok')}catch(e){}location.reload()}
 
-/* ================================= */
 (function(){const L=document.getElementById('lock');
- if(sessionStorage.getItem('wo_ok')=='1'){L.remove();return}
- const go=()=>{{const v=document.getElementById('pw').value.trim();if(v===PASSWORD||v===hourCode(0)||v===hourCode(-1)){sessionStorage.setItem('wo_ok','1');L.remove();goFull()}else{document.getElementById('pwe').textContent='باسورد غلط';document.getElementById('pw').value=''}}};
- document.getElementById('pwb').onclick=go;document.getElementById('pw').onkeydown=e=>{if(e.key=='Enter')go()};})();
+ const startPing=()=>{setInterval(async()=>{try{const r=await fetch(API+'/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK()})});const d=await r.json();if(d&&d.ok===false)relock()}catch(e){}},30000)};
+ if(TOK()){L.remove();startPing();(async()=>{try{const r=await fetch(API+'/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK()})});const d=await r.json();if(d&&d.ok===false)relock()}catch(e){}})();return}
+ const welcome=L=>{L.classList.add('done');const w=document.createElement('div');w.className='wl';w.textContent='أهلاً بيك';L.appendChild(w);setTimeout(()=>L.remove(),1700)};
+ let busy=false;
+ const go=async()=>{if(busy)return;const v=document.getElementById('pw').value.trim();if(!v)return;busy=true;const e=document.getElementById('pwe');e.textContent='لحظة...';
+  try{const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:v,device:devId(),info:await devInfo()})});const d=await r.json().catch(()=>({}));
+   if(d.ok&&d.token){try{sessionStorage.setItem('wo_tok',d.token);sessionStorage.setItem('wo_ok','1')}catch(x){}goFull();startPing();welcome(L)}
+   else{e.textContent=d.error=='code already used on another device'?'الكود ده اتستخدم على جهاز تاني':d.error=='code expired'||d.error=='code is no longer valid'?'الكود خلص':r.status==429?'محاولات كتير. استنى 10 دقايق':'كود غلط';document.getElementById('pw').value=''}
+  }catch(x){e.textContent='مفيش اتصال بالسيرفر'}busy=false};
+ document.getElementById('pwb').onclick=go;document.getElementById('pw').onkeydown=e=>{if(e.key=='Enter')go()};
+})();
 /* ===== عدّل هنا: التطبيقات ===== */
 const ICONS={
  vpn:'<svg viewBox="0 0 48 48"><defs><linearGradient id="gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fb26f"/><stop offset="1" stop-color="#0b5d8f"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="#0d1b2e"/><path d="M24 6 39 11v11c0 9-6 16-15 20C15 38 9 31 9 22V11z" fill="url(#gv)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="24" cy="24" r="8"/><ellipse cx="24" cy="24" rx="3.4" ry="8"/><path d="M16 24h16"/></g></svg>',
@@ -242,7 +255,8 @@ function remote(a,body){
   const my=++tok;lastU=u;busy=true;kill();msg.style.display='flex';msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';
   try{
    msg.textContent='تحميل المكتبة...';const mod=await loadHB();const region=rg;
-   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:960,height:540,profile:PROF()})});
+   msg.textContent='جاري التشغيل... ممكن ياخد 10-20 ثانية';const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:region,width:960,height:540,profile:PROF(),token:TOK()})});
+   if(r.status==401){relock();return}
    if(!r.ok)throw new Error('server '+r.status);
    const d=await r.json();if(d.profile_id){try{localStorage.setItem(PK,d.profile_id)}catch(e){}}if(!d.embed_url)throw new Error(d.error?('server: '+d.error+(d.status?' '+d.status:'')+' (جلسة قديمة ممكن لسه شغالة، استنى دقيقة)'):'no embed_url');if(my!==tok){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{})}catch(e){}return}sid=d.session_id;
    if(dead)return;
