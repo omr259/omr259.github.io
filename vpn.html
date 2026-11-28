@@ -13,14 +13,30 @@ body{display:flex;flex-direction:column}
 .bar input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #2a3c66;background:#0f1730;color:#fff;font-size:15px}
 .bar button{padding:10px 16px;border:0;border-radius:10px;background:#3b6fd6;color:#fff;font-size:15px}
 .hb{flex:1;position:relative;min-height:0;background:#000;color:#9fb0d4}
+#gate{position:fixed;inset:0;z-index:50;background:#0a0f1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}#gate input{width:min(320px,90vw);padding:12px;border-radius:10px;border:1px solid #2a3c66;background:#0f1730;color:#fff;font-size:17px;text-align:center}#gate button{padding:10px 22px;border:0;border-radius:10px;background:#3b6fd6;color:#fff;font-size:16px}#ge{color:#ff9a9a;min-height:20px}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;pointer-events:none;z-index:1}
 </style></head><body>
+<div id="gate"><h1 style="margin:0;letter-spacing:.1em">VPN</h1><input id="gc" type="password" placeholder="الكود" autocomplete="off" autocapitalize="off"><button id="gb">دخول</button><div id="ge"></div></div>
 <div class="top"><h1>VPN</h1><a href="index.html">رجوع</a></div>
 <div class="rg"><button data-r="NA">America</button><button data-r="EU" class="on">Europe</button><button data-r="AS">Asia</button></div>
 <div class="bar"><input id="u" placeholder="Search or type URL" autocapitalize="off" autocorrect="off"><button id="go">Go</button></div>
 <div class="hb" id="hb"><div class="msg" id="msg">اختار الدولة واكتب رابط واضغط Go</div></div>
 <script>
-const BACKEND='https://windoz-backend.ibrahim2020-gi.workers.dev/session';
+const BACKEND='https://windoz-backend.ibrahim2020-gi.workers.dev/session';const API=BACKEND.replace('/session','');
+const TOK=()=>{try{return sessionStorage.getItem('wo_tok')||''}catch(e){return ''}};
+function devId(){try{let d=localStorage.getItem('wo_dev');if(!d||d.length<16){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('wo_dev',d)}return d}catch(e){return 'nodev'+Math.random().toString(16).slice(2,14)}}
+async function devInfo(){const o={ua:navigator.userAgent,platform:navigator.platform||'',screen:screen.width+'x'+screen.height,model:''};try{const u=navigator.userAgentData;if(u){const h=await Promise.race([u.getHighEntropyValues(['model']),new Promise(r=>setTimeout(()=>r({}),800))]);o.model=h.model||''}}catch(e){}return o}
+const post=(p,b)=>fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function relock(){try{sessionStorage.removeItem('wo_tok')}catch(e){}location.reload()}
+function startPing(){setInterval(async()=>{try{const d=await (await post('/ping',{token:TOK()})).json();if(d&&d.ok===false)relock()}catch(e){}},30000)}
+async function gateInit(){const G=document.getElementById('gate');
+ if(TOK()){try{const d=await (await post('/ping',{token:TOK()})).json();if(d&&d.ok===false){relock();return}}catch(e){}G.remove();startPing();return}
+ const go=async()=>{const v=document.getElementById('gc').value.trim();if(!v)return;const e=document.getElementById('ge');e.textContent='لحظة...';
+  try{const r=await post('/login',{code:v,device:devId(),info:await devInfo()});const d=await r.json().catch(()=>({}));
+   if(d.ok&&d.token){try{sessionStorage.setItem('wo_tok',d.token)}catch(x){}G.remove();startPing()}else{e.textContent=r.status==429?'محاولات كتير. استنى 10 دقايق':d.error=='code already used on another device'?'الكود ده اتستخدم على جهاز تاني':d.error=='code expired'||d.error=='code is no longer valid'?'الكود خلص':'كود غلط';document.getElementById('gc').value=''}
+  }catch(x){e.textContent='مفيش اتصال بالسيرفر'}};
+ document.getElementById('gb').onclick=go;document.getElementById('gc').onkeydown=e=>{if(e.key=='Enter')go()}}
+gateInit();
 let rg='EU',inst=null,sid=null,busy=false,lastU='';
 const $=id=>document.getElementById(id),hb=$('hb'),msg=$('msg'),inp=$('u');
 function resolveURL(q){q=(q||'').trim();if(!q)return '';
@@ -40,7 +56,8 @@ async function start(u){
  kill();msg.style.display='flex';msg.textContent='جاري التشغيل ('+rg+')... ممكن ياخد 10-20 ثانية';
  try{
   const mod=await loadHB();
-  const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:960,height:540})});
+  const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:960,height:540,token:TOK()})});
+  if(r.status==401){relock();return}
   if(!r.ok)throw new Error('server '+r.status);
   const d=await r.json();if(!d.embed_url)throw new Error(d.error||'no embed_url');
   if(my!==token){fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{});return}
