@@ -64,24 +64,24 @@ async function loadHB(){if(HBMOD)return HBMOD;
  for(const u of srcs){try{HBMOD=await import(u);return HBMOD}catch(e){}}
  throw new Error('تعذر تحميل مكتبة المتصفح (hyperbeam.js)')}
 function endSrv(){if(sid){try{fetch(BACKEND.replace('/session','/end'),{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})}).catch(()=>{})}catch(e){}sid=null}}
-function kill(){if(inst){try{inst.destroy()}catch(e){}inst=null}endSrv();hb.querySelectorAll('div:not(.msg),iframe').forEach(x=>x.remove())}
+function kill(){if(inst){try{inst.destroy()}catch(e){}inst=null}endSrv();hb.querySelectorAll('.hbx,iframe').forEach(x=>x.remove())}
 let token=0;
 async function start(u){
- u=resolveURL(u);if(!u)return;inp.value=u;lastU=u;const my=++token;
+ u=resolveURL(u);if(!u)return;lastU=u;const my=++token;
  kill();setMsg('جاري التشغيل ('+rg+')... ممكن ياخد 10-20 ثانية');
  try{
   const mod=await loadHB();
-  const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:dims().w,height:dims().h,token:TOK()})});
-  if(r.status==401){relock();return}
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),45000);const r=await fetch(BACKEND,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:dims().w,height:dims().h,token:TOK()})});
+  clearTimeout(tm);if(r.status==401){relock();return}
   if(!r.ok)throw new Error('server '+r.status);
   const d=await r.json();if(!d.embed_url)throw new Error(d.error||'no embed_url');
   if(my!==token){fetch(BACKEND.replace('/session','/end'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:d.session_id})}).catch(()=>{});return}
   sid=d.session_id;
-  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';hb.appendChild(box);
+  const box=document.createElement('div');box.className='hbx';box.style.cssText='position:absolute;inset:0';hb.appendChild(box);
   inst=await mod.default(box,d.embed_url);
   if(my!==token){kill();return}
   msg.style.display='none';
- }catch(e){if(my===token){setMsg('فشل التشغيل: '+String(e&&e.message||e),1)}}
+ }catch(e){if(my===token){setMsg((e&&e.name=='AbortError'?'السيرفر مردش (45 ثانية). جرب تاني':'فشل التشغيل: '+String(e&&e.message||e)),1)}}
 }
 document.querySelectorAll('.sg button').forEach(b=>b.onclick=()=>{rg=b.dataset.r;$('tg').textContent=rg;$('bw').classList.add('on');$('sv').style.display='none';setMsg('اكتب رابط أو بحث وبعدين Go',1);msg.querySelector('.sp').style.display='none';setTimeout(()=>inp.focus(),50)});
 $('bk').onclick=()=>{token++;kill();lastU='';$('bw').classList.remove('on');$('sv').style.display='flex'};
