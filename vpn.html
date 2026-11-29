@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VPN</title>
+<title>pura web</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0f1c;color:#e8eefc;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
 body{display:flex;flex-direction:column}
@@ -15,12 +15,23 @@ body{display:flex;flex-direction:column}
 .hb{flex:1;position:relative;min-height:0;background:#000;color:#9fb0d4}
 #gate{position:fixed;inset:0;z-index:50;background:#0a0f1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}#gate input{width:min(320px,90vw);padding:12px;border-radius:10px;border:1px solid #2a3c66;background:#0f1730;color:#fff;font-size:17px;text-align:center}#gate button{padding:10px 22px;border:0;border-radius:10px;background:#3b6fd6;color:#fff;font-size:16px}#ge{color:#ff9a9a;min-height:20px}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;pointer-events:none;z-index:1}
+
+.sv{display:flex;flex-direction:column;flex:1;min-height:0}
+.sg{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;direction:ltr;flex-wrap:wrap;align-content:center}
+.sg button{width:min(42vw,170px);aspect-ratio:1;border-radius:14px;border:1px solid #2a3c66;background:#121c36;color:#cfe0ff;font-size:20px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+.sg button small{font-size:12px;font-weight:400;color:#9fb0d4}.sg button:active{background:#3b6fd6;border-color:#6aa3ff}
+.bw{display:none;flex-direction:column;position:fixed;inset:0;background:#000;z-index:10}
+.bw.on{display:flex}.bw .bar{padding:6px 8px;border-bottom:1px solid #1d2a48;background:#0a0f1c;align-items:center}
+.bw .bar button.ic{padding:0;width:36px;height:36px;border-radius:50%;background:#121c36;border:1px solid #2a3c66;font-size:16px;flex:none}
+.bw .tag{padding:6px 9px;border-radius:12px;background:#3b6fd6;font-size:12px;font-weight:700;flex:none}
+.ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;pointer-events:none;z-index:1}
+.sp{width:34px;height:34px;border:4px solid #1d2a48;border-top-color:#6aa3ff;border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 </style></head><body>
-<div id="gate"><h1 style="margin:0;letter-spacing:.1em">VPN</h1><input id="gc" type="password" placeholder="الكود" autocomplete="off" autocapitalize="off"><button id="gb">دخول</button><div id="ge"></div></div>
-<div class="top"><h1>VPN</h1><a href="index.html">رجوع</a></div>
-<div class="rg"><button data-r="NA">America</button><button data-r="EU" class="on">Europe</button><button data-r="AS">Asia</button></div>
-<div class="bar"><input id="u" placeholder="Search or type URL" autocapitalize="off" autocorrect="off"><button id="go">Go</button></div>
-<div class="hb" id="hb"><div class="msg" id="msg">اختار الدولة واكتب رابط واضغط Go</div></div>
+<div id="gate"><h1 style="margin:0;letter-spacing:.1em">pura web</h1><input id="gc" type="password" placeholder="الكود" autocomplete="off" autocapitalize="off"><button id="gb">دخول</button><div id="ge"></div></div>
+<div class="sv" id="sv"><div class="top"><h1>pura web</h1><a href="index.html">رجوع</a></div>
+<div class="sg"><button data-r="NA"><span>America</span><small>أمريكا</small></button><button data-r="EU"><span>Europe</span><small>أوروبا</small></button><button data-r="AS"><span>Asia</span><small>آسيا</small></button></div></div>
+<div class="bw" id="bw"><div class="bar"><button class="ic" id="bk">←</button><input id="u" placeholder="Search or type URL" autocapitalize="off" autocorrect="off"><button id="go">Go</button><span class="tag" id="tg">EU</span></div>
+<div class="hb" id="hb"><div class="ld" id="msg"><div class="sp"></div><div id="mt"></div></div></div></div>
 <script>
 const BACKEND='https://windoz-backend.ibrahim2020-gi.workers.dev/session';const API=BACKEND.replace('/session','');
 const TOK=()=>{try{return sessionStorage.getItem('wo_tok')||''}catch(e){return ''}};
@@ -40,7 +51,9 @@ async function gateInit(){const G=document.getElementById('gate');
  document.getElementById('gb').onclick=go;document.getElementById('gc').onkeydown=e=>{if(e.key=='Enter')go()}}
 gateInit();
 let rg='EU',inst=null,sid=null,busy=false,lastU='';
-const $=id=>document.getElementById(id),hb=$('hb'),msg=$('msg'),inp=$('u');
+const $=id=>document.getElementById(id),hb=$('hb'),msg=$('msg'),inp=$('u');const setMsg=(t,err)=>{msg.style.display='flex';$('mt').textContent=t;msg.querySelector('.sp').style.display=err?'none':'block'};
+function dims(){const r=hb.getBoundingClientRect();let w=Math.round(r.width||innerWidth),h=Math.round(r.height||innerHeight-52);w=Math.max(320,Math.min(1280,w));h=Math.max(320,Math.min(1024,h));return{w,h}}
+try{loadHB().catch(()=>{})}catch(e){}
 function resolveURL(q){q=(q||'').trim();if(!q)return '';
  if(/^https?:\/\//i.test(q))return q;
  if(!/\s/.test(q)&&/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(q))return 'https://'+q;
@@ -55,10 +68,10 @@ function kill(){if(inst){try{inst.destroy()}catch(e){}inst=null}endSrv();hb.quer
 let token=0;
 async function start(u){
  u=resolveURL(u);if(!u)return;inp.value=u;lastU=u;const my=++token;
- kill();msg.style.display='flex';msg.textContent='جاري التشغيل ('+rg+')... ممكن ياخد 10-20 ثانية';
+ kill();setMsg('جاري التشغيل ('+rg+')... ممكن ياخد 10-20 ثانية');
  try{
   const mod=await loadHB();
-  const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:960,height:540,token:TOK()})});
+  const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,region:rg,width:dims().w,height:dims().h,token:TOK()})});
   if(r.status==401){relock();return}
   if(!r.ok)throw new Error('server '+r.status);
   const d=await r.json();if(!d.embed_url)throw new Error(d.error||'no embed_url');
@@ -68,11 +81,10 @@ async function start(u){
   inst=await mod.default(box,d.embed_url);
   if(my!==token){kill();return}
   msg.style.display='none';
- }catch(e){if(my===token){msg.style.display='flex';msg.textContent='فشل التشغيل: '+String(e&&e.message||e)}}
+ }catch(e){if(my===token){setMsg('فشل التشغيل: '+String(e&&e.message||e),1)}}
 }
-document.querySelectorAll('.rg button').forEach(b=>b.onclick=()=>{
- rg=b.dataset.r;document.querySelectorAll('.rg button').forEach(x=>x.classList.toggle('on',x===b));
- if(lastU||inp.value.trim())start(lastU||inp.value)});
+document.querySelectorAll('.sg button').forEach(b=>b.onclick=()=>{rg=b.dataset.r;$('tg').textContent=rg;$('bw').classList.add('on');$('sv').style.display='none';setMsg('اكتب رابط أو بحث وبعدين Go',1);msg.querySelector('.sp').style.display='none';setTimeout(()=>inp.focus(),50)});
+$('bk').onclick=()=>{token++;kill();lastU='';$('bw').classList.remove('on');$('sv').style.display='flex'};
 $('go').onclick=()=>start(inp.value);inp.onkeydown=e=>{if(e.key=='Enter')start(inp.value)};
 window.addEventListener('pagehide',endSrv);
 </script></body></html>
